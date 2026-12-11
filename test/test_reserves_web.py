@@ -245,3 +245,48 @@ def test_gs_20_reserva_de_mes_de_2_hores(app, client, monkeypatch):
     with app.app_context():
         total = get_db().execute("SELECT COUNT(*) FROM reserva").fetchone()[0]
     assert total == 0
+
+
+def test_gs_21_quarta_reserva_activa(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        sala_a2 = get_db().execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A2",)
+        ).fetchone()["id"]
+
+    for dia in ("2026-12-15", "2026-12-16", "2026-12-17"):
+        client.post(
+            "/reserves",
+            data={
+                "sala_id": str(sala_a2),
+                "data": dia,
+                "hora_inici": "10:00",
+                "hora_fi": "11:00",
+            },
+        )
+
+    resposta = client.post(
+        "/reserves",
+        data={
+            "sala_id": str(sala_a2),
+            "data": "2026-12-18",
+            "hora_inici": "10:00",
+            "hora_fi": "11:00",
+        },
+        follow_redirects=True,
+    )
+    text = resposta.get_data(as_text=True)
+
+    assert (
+        "Ja tens 3 reserves actives. Cancel·la&#39;n una per poder reservar."
+        in text
+        or "Ja tens 3 reserves actives. Cancel·la'n una per poder reservar."
+        in text
+    )
+    with app.app_context():
+        total = get_db().execute("SELECT COUNT(*) FROM reserva").fetchone()[0]
+    assert total == 3

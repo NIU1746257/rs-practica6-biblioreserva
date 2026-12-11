@@ -8,6 +8,9 @@ ERROR_HORARI = (
 ERROR_ORDRE = "L'hora de fi ha de ser posterior a l'hora d'inici."
 ERROR_PASSAT = "No es poden fer reserves en el passat."
 ERROR_DURADA = "Una reserva no pot durar més de 2 hores."
+ERROR_LIMIT_RESERVES = (
+    "Ja tens 3 reserves actives. Cancel·la'n una per poder reservar."
+)
 ERROR_SOLAPAMENT = "La sala ja està reservada en aquesta franja."
 
 HORES_VALIDES = {f"{hora:02d}:00" for hora in range(8, 22)}
@@ -51,6 +54,20 @@ def validar_durada(hora_inici, hora_fi):
     return None
 
 
+def validar_limit_reserves(niu):
+    """Valida que l'estudiant no tingui ja 3 reserves actives (data >= avui)."""
+    avui = rellotge.avui()
+    actives = get_db().execute(
+        "SELECT COUNT(*) FROM reserva "
+        "WHERE niu = ? AND estat = 'activa' AND data >= ?",
+        (niu, avui),
+    ).fetchone()[0]
+    if actives >= 3:
+        return ERROR_LIMIT_RESERVES
+
+    return None
+
+
 def hi_ha_solapament(sala_id, data, hora_inici, hora_fi):
     """Indica si hi ha una reserva activa que se solapi amb la franja."""
     reserves = get_db().execute(
@@ -84,6 +101,10 @@ def crear_reserva(niu, sala_id, data, hora_inici, hora_fi):
         return error
 
     error = validar_durada(hora_inici, hora_fi)
+    if error:
+        return error
+
+    error = validar_limit_reserves(niu)
     if error:
         return error
 

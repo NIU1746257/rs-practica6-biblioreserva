@@ -5,6 +5,7 @@ from app.reserves import (
     validar_data,
     validar_durada,
     validar_horari,
+    validar_limit_reserves,
     validar_solapament,
 )
 
@@ -105,3 +106,25 @@ def test_gs_20_validar_durada_mes_de_2_hores():
         "Una reserva no pot durar més de 2 hores."
     )
     assert validar_durada("10:00", "12:00") is None
+
+
+def test_reserves_passades_no_compten_per_al_limit(app, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+
+    with app.app_context():
+        db = get_db()
+        sala_id = _sala_id(db, "Sala A1")
+        db.execute(
+            "INSERT INTO estudiant (niu, nom) VALUES (?, ?)",
+            ("1234567", "Anna Puig"),
+        )
+        for dia in ("2026-12-10", "2026-12-15", "2026-12-16"):
+            db.execute(
+                "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (sala_id, "1234567", dia, "10:00", "11:00"),
+            )
+        db.commit()
+
+        assert validar_limit_reserves("1234567") is None
