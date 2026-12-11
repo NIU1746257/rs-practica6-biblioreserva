@@ -17,45 +17,49 @@
       </article>
     </section>
 
-    <h3>Reserves i hores per sala</h3>
-    <div class="taula-estadistiques-contenidor">
-      <table class="taula-estadistiques">
-        <thead>
-          <tr>
-            <th>Sala</th>
-            <th>Reserves actives</th>
-            <th>Hores reservades</th>
-            <th>Proporció d'hores</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for sala in estadistiques.sales %}
-            {% set percent = sala.hores_reservades * 100 / max_hores %}
-            <tr data-sala="{{ sala.nom }}">
-              <th scope="row">{{ sala.nom }}</th>
-              <td>{{ sala.reserves_actives }}</td>
-              <td>{{ sala.hores_reservades }}</td>
-              <td class="barra-cel·la">
-                <div class="barra"
-                     role="img"
-                     aria-label="{{ sala.nom }}: {{ sala.hores_reservades }} hores reservades">
-                  <span class="barra-omplerta"
-                        style="width: {{ percent }}%"
-                        data-percent="{{ percent }}"></span>
-                </div>
-              </td>
+    <section class="bloc">
+      <h3>Reserves i hores per sala</h3>
+      <div class="taula-estadistiques-contenidor">
+        <table class="taula-estadistiques">
+          <thead>
+            <tr>
+              <th>Sala</th>
+              <th>Reserves actives</th>
+              <th>Hores reservades</th>
+              <th>Proporció d'hores</th>
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {% for sala in estadistiques.sales %}
+              {% set percent = sala.hores_reservades * 100 / max_hores %}
+              <tr data-sala="{{ sala.nom }}">
+                <th scope="row">{{ sala.nom }}</th>
+                <td>{{ sala.reserves_actives }}</td>
+                <td>{{ sala.hores_reservades }}</td>
+                <td class="barra-cel·la">
+                  <div class="barra"
+                       role="img"
+                       aria-label="{{ sala.nom }}: {{ sala.hores_reservades }} hores reservades">
+                    <span class="barra-omplerta"
+                          style="width: {{ percent }}%"
+                          data-percent="{{ percent }}"></span>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <h3>Franges més demandades</h3>
-    <ol class="franges">
-      {% for franja in estadistiques.franges %}
-        <li>{{ franja.hora_inici }} — {{ franja.reserves_actives }}
-          {{ 'reserva' if franja.reserves_actives == 1 else 'reserves' }}</li>
-      {% endfor %}
-    </ol>
+    <section class="bloc">
+      <h3>Franges més demandades</h3>
+      <ol class="franges">
+        {% for franja in estadistiques.franges %}
+          <li>{{ franja.hora_inici }} — {{ franja.reserves_actives }}
+            {{ 'reserva' if franja.reserves_actives == 1 else 'reserves' }}</li>
+        {% endfor %}
+      </ol>
+    </section>
   {% endif %}
 {% endblock %}

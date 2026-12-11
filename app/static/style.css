@@ -1,8 +1,19 @@
 :root {
-  --color-fons: #f4f4f4;
-  --color-text: #222222;
-  --color-principal: #2f5d8a;
-  --color-vora: #cccccc;
+  --blau-fosc: #0f3555;
+  --blau-fosc-2: #0b2a43;
+  --petroli: #0e6b62;
+  --petroli-fosc: #0a544d;
+  --petroli-clar: #e2f2ee;
+  --fons: #edf2f5;
+  --superficie: #ffffff;
+  --text: #1b2b36;
+  --text-suau: #566d7a;
+  --vora: #d4dee5;
+  --vora-forta: #b9c8d2;
+  --radi: 12px;
+  --radi-petit: 8px;
+  --ombra: 0 1px 2px rgba(15, 53, 85, 0.06),
+    0 10px 26px rgba(15, 53, 85, 0.07);
 }
 
 * {
@@ -12,25 +23,35 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background-color: var(--color-fons);
-  color: var(--color-text);
-  line-height: 1.5;
+  background-color: var(--fons);
+  color: var(--text);
+  line-height: 1.55;
 }
 
 header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 1rem;
-  background-color: var(--color-principal);
+  gap: 0.75rem;
+  padding: 0.9rem 1.5rem;
+  background-image: linear-gradient(
+    135deg,
+    var(--blau-fosc-2),
+    var(--blau-fosc) 58%,
+    var(--petroli)
+  );
   color: #ffffff;
+  box-shadow: 0 2px 12px rgba(11, 42, 67, 0.28);
 }
 
 header h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
 }
 
 header a {
@@ -41,137 +62,433 @@ header a {
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+nav a {
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+nav a:hover,
+nav a:focus-visible {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+nav a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 main {
-  max-width: 1000px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1.75rem 1.25rem 3rem;
 }
 
+h2 {
+  margin: 0 0 1rem;
+  color: var(--blau-fosc);
+  font-size: 1.5rem;
+}
+
+h3 {
+  margin: 0 0 0.9rem;
+  color: var(--petroli-fosc);
+  font-size: 1.15rem;
+}
+
+p {
+  color: var(--text);
+}
+
+a {
+  color: var(--petroli-fosc);
+}
+
+a:hover {
+  color: var(--blau-fosc);
+}
+
+/* Missatges d'estat */
 .flash {
   list-style: none;
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-vora);
-  border-radius: 4px;
-  background-color: #ffffff;
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem 0.85rem 1.15rem;
+  border: 1px solid #b9ded7;
+  border-left: 4px solid var(--petroli);
+  border-radius: var(--radi-petit);
+  background-color: #e7f4f1;
+  color: #0a4a44;
 }
 
-.selector-data {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+.flash li + li {
+  margin-top: 0.25rem;
 }
 
-.graella-contenidor {
-  overflow-x: auto;
-}
-
-.graella {
-  width: 100%;
-  border-collapse: collapse;
-  background-color: #ffffff;
-}
-
-.graella th,
-.graella td {
-  border: 1px solid var(--color-vora);
-  padding: 0.4rem 0.5rem;
-  text-align: center;
-  font-size: 0.85rem;
-}
-
-.cella.lliure {
-  background-color: #eef7ee;
-  color: #1f5c2e;
-}
-
-.cella.ocupada {
-  background-color: #fdecec;
-  color: #8a1f1f;
-}
-
-.cella.la-meva {
-  background-color: #e6f0fa;
-  color: #1b4b7a;
-  font-weight: 600;
+/* Blocs i targetes de contingut */
+.bloc {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--vora);
+  border-radius: var(--radi);
+  background-color: var(--superficie);
+  box-shadow: var(--ombra);
 }
 
 .targetes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
 .targeta {
-  flex: 1 1 160px;
   display: flex;
   flex-direction: column;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--color-vora);
-  border-radius: 6px;
-  background-color: #ffffff;
+  gap: 0.2rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--vora);
+  border-top: 4px solid var(--petroli);
+  border-radius: var(--radi);
+  background-color: var(--superficie);
+  box-shadow: var(--ombra);
 }
 
 .targeta-valor {
-  font-size: 2rem;
+  font-size: 2.15rem;
   font-weight: 700;
-  color: var(--color-principal);
+  line-height: 1.1;
+  color: var(--blau-fosc);
 }
 
 .targeta-etiqueta {
   font-size: 0.9rem;
-  color: #555555;
+  color: var(--text-suau);
 }
 
+/* Formularis */
+form {
+  margin-bottom: 1rem;
+}
+
+.formulari {
+  max-width: 42rem;
+}
+
+.formulari-estret {
+  max-width: 26rem;
+}
+
+.formulari-graella {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  align-items: end;
+  max-width: none;
+}
+
+.formulari > p,
+.formulari-graella > p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.formulari-graella > button {
+  justify-self: start;
+  align-self: end;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--blau-fosc);
+}
+
+input,
+select {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--vora-forta);
+  border-radius: var(--radi-petit);
+  background-color: #ffffff;
+  color: var(--text);
+  font: inherit;
+}
+
+input:hover,
+select:hover {
+  border-color: #9fb3c1;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--petroli);
+  outline: 3px solid rgba(14, 107, 98, 0.22);
+  outline-offset: 1px;
+}
+
+button {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radi-petit);
+  background-color: var(--petroli);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  background-color: var(--petroli-fosc);
+  box-shadow: 0 4px 12px rgba(14, 107, 98, 0.25);
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(14, 107, 98, 0.35);
+  outline-offset: 2px;
+}
+
+.boto-perill {
+  background-color: #ffffff;
+  border-color: #d9b3b3;
+  color: #8a2020;
+}
+
+.boto-perill:hover {
+  background-color: #fbeaea;
+  box-shadow: none;
+}
+
+.selector-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.selector-data label {
+  width: 100%;
+  margin-bottom: -0.55rem;
+}
+
+.selector-data input,
+.selector-data select {
+  width: auto;
+  min-width: 9rem;
+  flex: 0 1 auto;
+}
+
+/* Taules amb desplaçament horitzontal */
+.taula-contenidor,
+.graella-contenidor,
 .taula-estadistiques-contenidor {
   overflow-x: auto;
+  border: 1px solid var(--vora);
+  border-radius: var(--radi);
+  background-color: var(--superficie);
+  box-shadow: var(--ombra);
 }
 
-.taula-estadistiques {
+table {
   width: 100%;
   border-collapse: collapse;
-  background-color: #ffffff;
+  background-color: var(--superficie);
 }
 
-.taula-estadistiques th,
-.taula-estadistiques td {
-  border: 1px solid var(--color-vora);
-  padding: 0.5rem;
+thead th {
+  padding: 0.7rem 0.8rem;
+  background-color: var(--blau-fosc);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+tbody td,
+tbody th {
+  padding: 0.6rem 0.8rem;
+  border-top: 1px solid var(--vora);
   text-align: left;
 }
 
+tbody tr:nth-child(even) {
+  background-color: #f7fafb;
+}
+
+tbody tr:hover {
+  background-color: #eef5f4;
+}
+
+table form {
+  margin: 0;
+}
+
+table button {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.estat {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.estat-activa {
+  background-color: var(--petroli-clar);
+  color: var(--petroli-fosc);
+}
+
+.estat-cancellada {
+  background-color: #f3e2e2;
+  color: #8a2020;
+}
+
+/* Graella d'ocupació */
+.graella th,
+.graella td {
+  padding: 0.5rem 0.55rem;
+  text-align: center;
+  font-size: 0.83rem;
+}
+
+.graella tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: #eef4f7;
+  color: var(--blau-fosc);
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: 1px 0 0 var(--vora);
+}
+
+.graella thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.cella.lliure {
+  background-color: #e4f4ef;
+  color: #0a544d;
+}
+
+.cella.ocupada {
+  background-color: #fbe9e9;
+  color: #8a2020;
+}
+
+.cella.la-meva {
+  background-color: #e1ecf7;
+  color: var(--blau-fosc);
+  font-weight: 700;
+}
+
+/* Estadístiques */
+.taula-estadistiques td,
+.taula-estadistiques th {
+  padding: 0.65rem 0.8rem;
+}
+
 .barra-cel·la {
-  min-width: 140px;
+  min-width: 160px;
 }
 
 .barra {
   width: 100%;
-  height: 0.9rem;
-  border-radius: 4px;
-  background-color: #e4e9ef;
+  height: 0.85rem;
+  border-radius: 999px;
+  background-color: #e4ecf1;
   overflow: hidden;
 }
 
 .barra-omplerta {
   display: block;
   height: 100%;
-  background-color: var(--color-principal);
-  border-radius: 4px;
+  border-radius: 999px;
+  background-image: linear-gradient(90deg, var(--petroli), #14958a);
 }
 
 .franges {
-  padding-left: 1.25rem;
+  margin: 0;
+  padding-left: 1.35rem;
 }
 
-@media (max-width: 600px) {
+.franges li {
+  padding: 0.2rem 0;
+  border-bottom: 1px solid var(--vora);
+}
+
+.franges li:last-child {
+  border-bottom: none;
+}
+
+.franges li::marker {
+  color: var(--petroli);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
   header {
+    position: static;
     flex-direction: column;
     align-items: flex-start;
+    padding: 1rem;
+  }
+
+  nav {
+    width: 100%;
+    gap: 0.25rem;
+  }
+
+  main {
+    padding: 1.25rem 0.85rem 2.5rem;
+  }
+
+  .bloc {
+    padding: 1rem;
+  }
+
+  .targetes {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .formulari-graella {
+    grid-template-columns: 1fr;
+  }
+
+  .formulari-graella > button {
+    justify-self: stretch;
+  }
+
+  .selector-data {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .selector-data label {
+    margin-bottom: 0;
+  }
+
+  .selector-data input,
+  .selector-data select,
+  .selector-data button {
+    width: 100%;
   }
 }

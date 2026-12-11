@@ -3,15 +3,17 @@
 {% block contingut %}
   <h2>Identificació</h2>
 
-  <form method="post">
-    <p>
-      <label for="nom">Nom</label>
-      <input id="nom" name="nom" maxlength="80" required>
-    </p>
-    <p>
-      <label for="niu">NIU</label>
-      <input id="niu" name="niu" maxlength="7" required>
-    </p>
-    <button type="submit">Identificar-me</button>
-  </form>
+  <section class="bloc">
+    <form method="post" class="formulari formulari-estret">
+      <p>
+        <label for="nom">Nom</label>
+        <input id="nom" name="nom" maxlength="80" required>
+      </p>
+      <p>
+        <label for="niu">NIU</label>
+        <input id="niu" name="niu" maxlength="7" required>
+      </p>
+      <button type="submit">Identificar-me</button>
+    </form>
+  </section>
 {% endblock %}
