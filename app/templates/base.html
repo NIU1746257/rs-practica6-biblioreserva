@@ -8,10 +8,15 @@
 </head>
 <body>
   <header>
-    <h1><a href="{{ url_for('inici') }}">BiblioReserva</a></h1>
+    <h1><a href="{{ url_for('web.inici') }}">BiblioReserva</a></h1>
     <nav>
-      <a href="{{ url_for('inici') }}">Inici</a>
-      <a href="/sales">Sales</a>
+      <a href="{{ url_for('web.inici') }}">Inici</a>
+      <a href="{{ url_for('web.llista') }}">Sales</a>
+      {% if session.get('niu') %}
+        <a href="{{ url_for('web.logout') }}">Tanca la sessió</a>
+      {% else %}
+        <a href="{{ url_for('web.login') }}">Identificació</a>
+      {% endif %}
     </nav>
   </header>
 

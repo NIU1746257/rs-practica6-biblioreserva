@@ -11,13 +11,6 @@ def test_create_app_amb_configuracio():
     assert app.testing is True
 
 
-def test_ruta_inicial_provisional(client):
-    resposta = client.get("/")
-
-    assert resposta.status_code == 200
-    assert b"BiblioReserva" in resposta.data
-
-
 def test_avui_te_format_iso():
     valor = rellotge.avui()
 

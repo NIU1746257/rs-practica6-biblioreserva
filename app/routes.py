@@ -1,9 +1,53 @@
 """Rutes web de BiblioReserva."""
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
+from .estudiants import identificar, obtenir_estudiant
 from .sales import crear_sala, llistar_sales
 
-bp = Blueprint("sales", __name__)
+bp = Blueprint("web", __name__)
+
+
+@bp.route("/")
+def inici():
+    """Pàgina principal, només per a estudiants identificats."""
+    if "niu" not in session:
+        return redirect(url_for("web.login"))
+
+    return render_template("inici.html", nom=session["nom"])
+
+
+@bp.route("/login", methods=("GET", "POST"))
+def login():
+    """Identifica l'estudiant amb el nom i el NIU."""
+    if request.method == "POST":
+        nom = request.form.get("nom")
+        niu = request.form.get("niu")
+        error = identificar(nom, niu)
+        if error:
+            flash(error)
+            return redirect(url_for("web.login"))
+
+        estudiant = obtenir_estudiant(niu.strip())
+        session["niu"] = estudiant["niu"]
+        session["nom"] = estudiant["nom"]
+        return redirect(url_for("web.inici"))
+
+    return render_template("login.html")
+
+
+@bp.route("/logout")
+def logout():
+    """Tanca la sessió de l'estudiant."""
+    session.clear()
+    return redirect(url_for("web.login"))
 
 
 @bp.route("/sales", methods=("GET", "POST"))
@@ -15,6 +59,6 @@ def llista():
             flash(error)
         else:
             flash("Sala creada correctament.")
-        return redirect(url_for("sales.llista"))
+        return redirect(url_for("web.llista"))
 
     return render_template("sales.html", sales=llistar_sales())
