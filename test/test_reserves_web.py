@@ -216,3 +216,32 @@ def test_rf_11_ordre_de_validacions_i_tancar_sessio(app, client, monkeypatch):
     assert resposta_logout.status_code == 302
     assert resposta_logout.headers["Location"].endswith("/login")
     assert client.get("/").status_code == 302
+
+
+def test_gs_20_reserva_de_mes_de_2_hores(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        sala_a2 = get_db().execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A2",)
+        ).fetchone()["id"]
+
+    resposta = client.post(
+        "/reserves",
+        data={
+            "sala_id": str(sala_a2),
+            "data": "2026-12-15",
+            "hora_inici": "10:00",
+            "hora_fi": "13:00",
+        },
+        follow_redirects=True,
+    )
+    text = resposta.get_data(as_text=True)
+
+    assert "Una reserva no pot durar més de 2 hores." in text
+    with app.app_context():
+        total = get_db().execute("SELECT COUNT(*) FROM reserva").fetchone()[0]
+    assert total == 0

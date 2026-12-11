@@ -7,6 +7,7 @@ ERROR_HORARI = (
 )
 ERROR_ORDRE = "L'hora de fi ha de ser posterior a l'hora d'inici."
 ERROR_PASSAT = "No es poden fer reserves en el passat."
+ERROR_DURADA = "Una reserva no pot durar més de 2 hores."
 ERROR_SOLAPAMENT = "La sala ja està reservada en aquesta franja."
 
 HORES_VALIDES = {f"{hora:02d}:00" for hora in range(8, 22)}
@@ -33,6 +34,19 @@ def validar_data(data, hora_inici):
 
     if data == avui and hora_inici < rellotge.ara():
         return ERROR_PASSAT
+
+    return None
+
+
+def durada_hores(hora_inici, hora_fi):
+    """Retorna la durada en hores entre hora_inici i hora_fi (HH:MM)."""
+    return int(hora_fi[:2]) - int(hora_inici[:2])
+
+
+def validar_durada(hora_inici, hora_fi):
+    """Valida que la durada de la reserva no superi les 2 hores."""
+    if durada_hores(hora_inici, hora_fi) > 2:
+        return ERROR_DURADA
 
     return None
 
@@ -66,6 +80,10 @@ def crear_reserva(niu, sala_id, data, hora_inici, hora_fi):
         return error
 
     error = validar_data(data, hora_inici)
+    if error:
+        return error
+
+    error = validar_durada(hora_inici, hora_fi)
     if error:
         return error
 

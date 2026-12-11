@@ -1,7 +1,12 @@
 """Proves de les validacions de reserves (GS-08 a GS-13)."""
 from app import rellotge
 from app.db import get_db, init_db
-from app.reserves import validar_data, validar_horari, validar_solapament
+from app.reserves import (
+    validar_data,
+    validar_durada,
+    validar_horari,
+    validar_solapament,
+)
 
 
 def _inicia_bd(app):
@@ -93,3 +98,10 @@ def test_gs_13_reserves_contigues(app):
         )
 
     assert error is None
+
+
+def test_gs_20_validar_durada_mes_de_2_hores():
+    assert validar_durada("10:00", "13:00") == (
+        "Una reserva no pot durar més de 2 hores."
+    )
+    assert validar_durada("10:00", "12:00") is None

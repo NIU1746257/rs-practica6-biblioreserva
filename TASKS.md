@@ -24,7 +24,7 @@ Cada tasca s'implementa amb els seus tests (escenaris GS indicats) i acaba amb `
 **Objectiu:** els estudiants poden cancel·lar reserves i cercar sales lliures, s'apliquen els límits d'ús i el personal disposa d'un panell d'estadístiques. (US-06 a US-09)
 
 ### Tasques d'Execució:
-- [ ] Tasca 2.1: Afegir la validació de durada màxima de 2 hores a `crear_reserva()`. (Requisits RF-18, RF-11 · GS-20)
+- [x] Tasca 2.1: Afegir la validació de durada màxima de 2 hores a `crear_reserva()`. (Requisits RF-18, RF-11 · GS-20)
 - [ ] Tasca 2.2: Afegir la validació del màxim de 3 reserves actives per estudiant. (Requisits RF-19, RF-11 · GS-21)
 - [ ] Tasca 2.3: Implementar `cancellar_reserva()` i el botó «Cancel·lar» a «Les meves reserves» (`POST /reserves/<id>/cancellar`). (Requisits RF-16, RF-17 · GS-17, GS-18, GS-19, GS-22)
 - [ ] Tasca 2.4: Implementar `cercar_sales_lliures()` i la pàgina `/sales-lliures` amb el formulari de cerca i el botó de reserva directa. (Requisits RF-20, RF-21 · GS-23, GS-24, GS-25)
