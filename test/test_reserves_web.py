@@ -1,6 +1,7 @@
-"""Proves web de reserves i «Les meves reserves» (GS-07, GS-14)."""
+"""Proves web de reserves, «Les meves reserves» i graella (GS-07, GS-14, GS-15)."""
 from app import rellotge
 from app.db import get_db, init_db
+from app.reserves import HORES_GRAELLA, graella_ocupacio
 
 
 def _inicia_bd(app):
@@ -109,3 +110,75 @@ def test_les_meves_reserves_ordenades_i_nomes_propies(app, client, monkeypatch):
     pos_3 = text.index("16/12/2026</td>\n            <td>14:00 - 15:00")
     assert pos_1 < pos_2 < pos_3
     assert "16:00 - 17:00" not in text
+
+
+def test_gs_15_graella_d_ocupacio_d_un_dia(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    with app.app_context():
+        db = get_db()
+        sala_a1 = db.execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A1",)
+        ).fetchone()["id"]
+        sala_b1 = db.execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala B1",)
+        ).fetchone()["id"]
+        db.execute(
+            "INSERT INTO estudiant (niu, nom) VALUES (?, ?)",
+            ("1234567", "Anna Puig"),
+        )
+        db.execute(
+            "INSERT INTO estudiant (niu, nom) VALUES (?, ?)",
+            ("7654321", "Marc Soler"),
+        )
+        db.execute(
+            "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (sala_a1, "1234567", "2026-12-15", "10:00", "12:00"),
+        )
+        db.execute(
+            "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (sala_b1, "7654321", "2026-12-15", "16:00", "17:00"),
+        )
+        db.commit()
+
+        files = graella_ocupacio("2026-12-15", "1234567")
+
+    assert len(HORES_GRAELLA) == 13
+    assert HORES_GRAELLA[0] == "08:00"
+    assert HORES_GRAELLA[-1] == "20:00"
+
+    per_sala = {
+        fila["sala"]["nom"]: {c["hora"]: c["estat"] for c in fila["celles"]}
+        for fila in files
+    }
+    for nom_sala, celles in per_sala.items():
+        for hora, estat in celles.items():
+            if nom_sala == "Sala A1" and hora in ("10:00", "11:00"):
+                assert estat == "La meva"
+            elif nom_sala == "Sala B1" and hora == "16:00":
+                assert estat == "Ocupada"
+            else:
+                assert estat == "Lliure"
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    text = client.get("/?data=2026-12-15").get_data(as_text=True)
+
+    assert "Ocupació del dia 15/12/2026" in text
+    assert "La meva" in text
+    assert "Ocupada" in text
+    assert "Lliure" in text
+
+
+def test_graella_per_defecte_mostra_avui(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    text = client.get("/").get_data(as_text=True)
+
+    assert "Ocupació del dia 14/12/2026" in text

@@ -10,6 +10,7 @@ ERROR_PASSAT = "No es poden fer reserves en el passat."
 ERROR_SOLAPAMENT = "La sala ja està reservada en aquesta franja."
 
 HORES_VALIDES = {f"{hora:02d}:00" for hora in range(8, 22)}
+HORES_GRAELLA = [f"{hora:02d}:00" for hora in range(8, 21)]
 
 
 def validar_horari(hora_inici, hora_fi):
@@ -93,3 +94,41 @@ def llistar_reserves_estudiant(niu):
         "ORDER BY r.data ASC, r.hora_inici ASC",
         (niu,),
     ).fetchall()
+
+
+def graella_ocupacio(data, niu_actual):
+    """Construeix la graella d'ocupació d'un dia (08:00 a 20:00) per sala."""
+    db = get_db()
+    sales = db.execute(
+        "SELECT id, nom, capacitat FROM sala ORDER BY nom"
+    ).fetchall()
+    reserves = db.execute(
+        "SELECT sala_id, niu, hora_inici, hora_fi FROM reserva "
+        "WHERE data = ? AND estat = 'activa'",
+        (data,),
+    ).fetchall()
+
+    reserves_per_sala = {}
+    for reserva in reserves:
+        reserves_per_sala.setdefault(reserva["sala_id"], []).append(reserva)
+
+    files = []
+    for sala in sales:
+        reserves_sala = reserves_per_sala.get(sala["id"], [])
+        celles = []
+        for hora in HORES_GRAELLA:
+            estat = "Lliure"
+            classe = "lliure"
+            for reserva in reserves_sala:
+                if reserva["hora_inici"] <= hora < reserva["hora_fi"]:
+                    if reserva["niu"] == niu_actual:
+                        estat = "La meva"
+                        classe = "la-meva"
+                    else:
+                        estat = "Ocupada"
+                        classe = "ocupada"
+                    break
+            celles.append({"hora": hora, "estat": estat, "classe": classe})
+        files.append({"sala": sala, "celles": celles})
+
+    return files

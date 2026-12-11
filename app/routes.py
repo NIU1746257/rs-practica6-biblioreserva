@@ -9,8 +9,14 @@ from flask import (
     url_for,
 )
 
+from . import rellotge
 from .estudiants import identificar, obtenir_estudiant
-from .reserves import crear_reserva, llistar_reserves_estudiant
+from .reserves import (
+    HORES_GRAELLA,
+    crear_reserva,
+    graella_ocupacio,
+    llistar_reserves_estudiant,
+)
 from .sales import crear_sala, llistar_sales
 
 bp = Blueprint("web", __name__)
@@ -22,11 +28,15 @@ def inici():
     if "niu" not in session:
         return redirect(url_for("web.login"))
 
+    data_graella = (request.args.get("data") or "").strip() or rellotge.avui()
     return render_template(
         "inici.html",
         nom=session["nom"],
         sales=llistar_sales(),
         reserves=llistar_reserves_estudiant(session["niu"]),
+        data_graella=data_graella,
+        hores_graella=HORES_GRAELLA,
+        graella=graella_ocupacio(data_graella, session["niu"]),
     )
 
 
@@ -36,10 +46,11 @@ def reservar():
     if "niu" not in session:
         return redirect(url_for("web.login"))
 
+    data = request.form.get("data")
     error = crear_reserva(
         session["niu"],
         request.form.get("sala_id"),
-        request.form.get("data"),
+        data,
         request.form.get("hora_inici"),
         request.form.get("hora_fi"),
     )
@@ -48,6 +59,8 @@ def reservar():
     else:
         flash("Reserva creada correctament.")
 
+    if data:
+        return redirect(url_for("web.inici", data=data))
     return redirect(url_for("web.inici"))
 
 
