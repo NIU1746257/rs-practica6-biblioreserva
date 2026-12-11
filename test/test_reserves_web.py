@@ -455,3 +455,113 @@ def test_gs_22_reserves_cancellades_no_compten_per_al_limit(
         follow_redirects=True,
     )
     assert "Reserva creada correctament." in resposta.get_data(as_text=True)
+
+
+def test_gs_08_reserva_fora_de_l_horari_web(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        sala_a1 = get_db().execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A1",)
+        ).fetchone()["id"]
+
+    resposta = client.post(
+        "/reserves",
+        data={
+            "sala_id": str(sala_a1),
+            "data": "2026-12-15",
+            "hora_inici": "20:00",
+            "hora_fi": "22:00",
+        },
+        follow_redirects=True,
+    )
+
+    assert (
+        "Les reserves només es poden fer en hores en punt entre les 08:00 i les 21:00."
+        in resposta.get_data(as_text=True)
+    )
+    with app.app_context():
+        total = get_db().execute("SELECT COUNT(*) FROM reserva").fetchone()[0]
+    assert total == 0
+
+
+def test_gs_12_reserva_solapada_web(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        db = get_db()
+        sala_a1 = db.execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A1",)
+        ).fetchone()["id"]
+        db.execute(
+            "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (sala_a1, "1234567", "2026-12-15", "10:00", "12:00"),
+        )
+        db.commit()
+
+    resposta = client.post(
+        "/reserves",
+        data={
+            "sala_id": str(sala_a1),
+            "data": "2026-12-15",
+            "hora_inici": "11:00",
+            "hora_fi": "13:00",
+        },
+        follow_redirects=True,
+    )
+
+    assert "La sala ja està reservada en aquesta franja." in resposta.get_data(
+        as_text=True
+    )
+    with app.app_context():
+        total = get_db().execute("SELECT COUNT(*) FROM reserva").fetchone()[0]
+    assert total == 1
+
+
+def test_gs_13_reserves_contigues_web(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        db = get_db()
+        sala_a1 = db.execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A1",)
+        ).fetchone()["id"]
+        db.execute(
+            "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (sala_a1, "1234567", "2026-12-15", "10:00", "12:00"),
+        )
+        db.commit()
+
+    resposta = client.post(
+        "/reserves",
+        data={
+            "sala_id": str(sala_a1),
+            "data": "2026-12-15",
+            "hora_inici": "12:00",
+            "hora_fi": "13:00",
+        },
+        follow_redirects=True,
+    )
+
+    assert "Reserva creada correctament." in resposta.get_data(as_text=True)
+    with app.app_context():
+        reserves = get_db().execute(
+            "SELECT hora_inici, hora_fi, estat FROM reserva "
+            "WHERE data = ? ORDER BY hora_inici",
+            ("2026-12-15",),
+        ).fetchall()
+    assert [tuple(r) for r in reserves] == [
+        ("10:00", "12:00", "activa"),
+        ("12:00", "13:00", "activa"),
+    ]

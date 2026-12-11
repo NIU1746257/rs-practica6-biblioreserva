@@ -30,4 +30,4 @@ Cada tasca s'implementa amb els seus tests (escenaris GS indicats) i acaba amb `
 - [x] Tasca 2.4: Implementar `cercar_sales_lliures()` i la pàgina `/sales-lliures` amb el formulari de cerca i el botó de reserva directa. (Requisits RF-20, RF-21 · GS-23, GS-24, GS-25)
 - [x] Tasca 2.5: Implementar a `app/estadistiques.py` les consultes del panell (totals, reserves i hores per sala, franges més demandades). (Requisits RF-22, RF-23 · GS-26, GS-27)
 - [x] Tasca 2.6: Crear la pàgina `/estadistiques` amb targetes de resum, barres horitzontals per sala i el missatge sense dades. (Requisits RF-22, RF-23, RF-24 · GS-28)
-- [ ] Tasca 2.7: Validació final de l'increment: executar tota la suite, comprovar que cada GS-01 a GS-28 té el seu test i provar l'aplicació al navegador. (Requisits RNF-04)
+- [x] Tasca 2.7: Validació final de l'increment: executar tota la suite, comprovar que cada GS-01 a GS-28 té el seu test i provar l'aplicació al navegador. (Requisits RNF-04)
