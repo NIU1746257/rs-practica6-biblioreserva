@@ -3,6 +3,8 @@ import os
 
 from flask import Flask
 
+from . import db
+
 
 def create_app(config=None):
     """Crea i configura l'aplicació Flask."""
@@ -16,6 +18,8 @@ def create_app(config=None):
         app.config.update(config)
 
     os.makedirs(app.instance_path, exist_ok=True)
+
+    db.init_app(app)
 
     @app.route("/")
     def inici():
