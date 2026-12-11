@@ -10,6 +10,7 @@ from flask import (
 )
 
 from . import rellotge
+from .estadistiques import obtenir_estadistiques
 from .estudiants import identificar, obtenir_estudiant
 from .reserves import (
     HORES_GRAELLA,
@@ -150,3 +151,17 @@ def llista():
         return redirect(url_for("web.llista"))
 
     return render_template("sales.html", sales=llistar_sales())
+
+
+@bp.route("/estadistiques")
+def estadistiques():
+    """Mostra el panell d'estadístiques d'ús de les sales."""
+    dades = obtenir_estadistiques()
+    max_hores = max(
+        (sala["hores_reservades"] for sala in dades["sales"]), default=0
+    )
+    return render_template(
+        "estadistiques.html",
+        estadistiques=dades,
+        max_hores=max_hores,
+    )

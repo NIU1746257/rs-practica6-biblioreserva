@@ -101,6 +101,74 @@ main {
   font-weight: 600;
 }
 
+.targetes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.targeta {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-vora);
+  border-radius: 6px;
+  background-color: #ffffff;
+}
+
+.targeta-valor {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-principal);
+}
+
+.targeta-etiqueta {
+  font-size: 0.9rem;
+  color: #555555;
+}
+
+.taula-estadistiques-contenidor {
+  overflow-x: auto;
+}
+
+.taula-estadistiques {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+}
+
+.taula-estadistiques th,
+.taula-estadistiques td {
+  border: 1px solid var(--color-vora);
+  padding: 0.5rem;
+  text-align: left;
+}
+
+.barra-cel·la {
+  min-width: 140px;
+}
+
+.barra {
+  width: 100%;
+  height: 0.9rem;
+  border-radius: 4px;
+  background-color: #e4e9ef;
+  overflow: hidden;
+}
+
+.barra-omplerta {
+  display: block;
+  height: 100%;
+  background-color: var(--color-principal);
+  border-radius: 4px;
+}
+
+.franges {
+  padding-left: 1.25rem;
+}
+
 @media (max-width: 600px) {
   header {
     flex-direction: column;
