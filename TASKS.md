@@ -8,7 +8,7 @@ Cada tasca s'implementa amb els seus tests (escenaris GS indicats) i acaba amb `
 **Objectiu:** un estudiant identificat pot reservar una sala sense solapaments, veure les seves reserves i la graella d'ocupació del dia. El personal pot donar d'alta sales. (US-01 a US-05)
 
 ### Tasques d'Execució:
-- [ ] Tasca 1.1: Crear l'estructura del projecte (`app/__init__.py` amb `create_app(config)`, `app/rellotge.py` amb `avui()` i `ara()`, `test/conftest.py` amb les fixtures `app`, `client` i BD temporal) i una ruta `/` provisional. (Requisits RNF-02, RNF-04)
+- [x] Tasca 1.1: Crear l'estructura del projecte (`app/__init__.py` amb `create_app(config)`, `app/rellotge.py` amb `avui()` i `ara()`, `test/conftest.py` amb les fixtures `app`, `client` i BD temporal) i una ruta `/` provisional. (Requisits RNF-02, RNF-04)
 - [ ] Tasca 1.2: Crear `app/db.py` amb l'esquema de les taules `sala`, `estudiant` i `reserva` segons el model de dades 3.1, les funcions `get_db()` / `close_db()` i la comanda `flask --app app init-db` amb les sales d'exemple. (Requisits RF-14, RF-15, RNF-03 · GS-16)
 - [ ] Tasca 1.3: Crear la plantilla `base.html` (capçalera, menú de navegació, zona de missatges flash) i el full d'estils `style.css` adaptable. (Requisits RNF-01, RNF-05)
 - [ ] Tasca 1.4: Implementar `app/sales.py` i la pàgina `/sales` per llistar i donar d'alta sales amb les seves validacions. (Requisits RF-01, RF-02, RF-03 · GS-01, GS-02, GS-03)
