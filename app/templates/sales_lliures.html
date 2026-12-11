@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block contingut %}
+  <h2>Cerca de sales lliures</h2>
+  <form method="get" action="{{ url_for('web.sales_lliures') }}" class="selector-data">
+    <label for="data">Data</label>
+    <input id="data" name="data" type="date" value="{{ data }}" required>
+    <label for="hora_inici">Hora d'inici</label>
+    <select id="hora_inici" name="hora_inici" required>
+      {% for hora in hores %}
+        <option value="{{ hora }}"{% if hora == hora_inici %} selected{% endif %}>{{ hora }}</option>
+      {% endfor %}
+    </select>
+    <label for="hora_fi">Hora de fi</label>
+    <select id="hora_fi" name="hora_fi" required>
+      {% for hora in hores %}
+        <option value="{{ hora }}"{% if hora == hora_fi %} selected{% endif %}>{{ hora }}</option>
+      {% endfor %}
+    </select>
+    <label for="capacitat_minima">Capacitat mínima (opcional)</label>
+    <input id="capacitat_minima" name="capacitat_minima" type="number" min="1"
+           value="{{ capacitat_minima }}">
+    <button type="submit">Cercar</button>
+  </form>
+
+  {% if error %}
+    <p class="flash" role="alert">{{ error }}</p>
+  {% elif sales %}
+    <h3>Sales disponibles el {{ data | data_cat }} de {{ hora_inici }} a {{ hora_fi }}</h3>
+    <table>
+      <thead>
+        <tr><th>Sala</th><th>Capacitat</th><th>Acció</th></tr>
+      </thead>
+      <tbody>
+        {% for sala in sales %}
+          <tr>
+            <td>{{ sala.nom }}</td>
+            <td>{{ sala.capacitat }}</td>
+            <td>
+              <form method="post" action="{{ url_for('web.reservar') }}">
+                <input type="hidden" name="sala_id" value="{{ sala.id }}">
+                <input type="hidden" name="data" value="{{ data }}">
+                <input type="hidden" name="hora_inici" value="{{ hora_inici }}">
+                <input type="hidden" name="hora_fi" value="{{ hora_fi }}">
+                <button type="submit" aria-label="Reservar {{ sala.nom }}">Reservar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elif cerca_feta %}
+    <p>No hi ha cap sala lliure en aquesta franja.</p>
+  {% endif %}
+{% endblock %}

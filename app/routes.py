@@ -13,12 +13,13 @@ from . import rellotge
 from .estudiants import identificar, obtenir_estudiant
 from .reserves import (
     HORES_GRAELLA,
+    HORES_VALIDES,
     cancellar_reserva,
     crear_reserva,
     graella_ocupacio,
     llistar_reserves_estudiant,
 )
-from .sales import crear_sala, llistar_sales
+from .sales import cercar_sales_lliures, crear_sala, llistar_sales
 
 bp = Blueprint("web", __name__)
 
@@ -105,6 +106,36 @@ def logout():
     """Tanca la sessió de l'estudiant."""
     session.clear()
     return redirect(url_for("web.login"))
+
+
+@bp.route("/sales-lliures")
+def sales_lliures():
+    """Mostra el formulari de cerca i les sales disponibles."""
+    if "niu" not in session:
+        return redirect(url_for("web.login"))
+
+    cerca_feta = bool(request.args)
+    data = request.args.get("data", rellotge.avui() if not cerca_feta else "")
+    hora_inici = request.args.get("hora_inici", "08:00" if not cerca_feta else "")
+    hora_fi = request.args.get("hora_fi", "09:00" if not cerca_feta else "")
+    capacitat_minima = request.args.get("capacitat_minima", "").strip()
+    sales, error = [], None
+    if cerca_feta:
+        sales, error = cercar_sales_lliures(
+            data, hora_inici, hora_fi, capacitat_minima
+        )
+
+    return render_template(
+        "sales_lliures.html",
+        cerca_feta=cerca_feta,
+        data=data,
+        hora_inici=hora_inici,
+        hora_fi=hora_fi,
+        capacitat_minima=capacitat_minima,
+        hores=sorted(HORES_VALIDES),
+        sales=sales,
+        error=error,
+    )
 
 
 @bp.route("/sales", methods=("GET", "POST"))

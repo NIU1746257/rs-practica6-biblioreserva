@@ -13,6 +13,7 @@
       <a href="{{ url_for('web.inici') }}">Inici</a>
       <a href="{{ url_for('web.llista') }}">Sales</a>
       {% if session.get('niu') %}
+        <a href="{{ url_for('web.sales_lliures') }}">Sales lliures</a>
         <a href="{{ url_for('web.logout') }}">Tanca la sessió</a>
       {% else %}
         <a href="{{ url_for('web.login') }}">Identificació</a>
