@@ -17,4 +17,4 @@ Cada tasca s'implementa amb els seus tests (escenaris GS indicats) i acaba amb `
 - [x] Tasca 1.7: Implementar `crear_reserva()` i el formulari «Nova reserva» a la pàgina principal (`POST /reserves`), aplicant les validacions en l'ordre de RF-11. (Requisits RF-07, RF-11 · GS-07)
 - [x] Tasca 1.8: Mostrar «Les meves reserves» a la pàgina principal. (Requisits RF-12 · GS-14)
 - [x] Tasca 1.9: Mostrar la graella d'ocupació del dia amb selector de data a la pàgina principal. (Requisits RF-13 · GS-15)
-- [ ] Tasca 1.10: Validació final de l'increment: executar tota la suite, comprovar que cada GS-01 a GS-16 té el seu test i provar l'aplicació al navegador. (Requisits RNF-04)
+- [x] Tasca 1.10: Validació final de l'increment: executar tota la suite, comprovar que cada GS-01 a GS-16 té el seu test i provar l'aplicació al navegador. (Requisits RNF-04)

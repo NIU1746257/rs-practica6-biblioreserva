@@ -182,3 +182,37 @@ def test_graella_per_defecte_mostra_avui(app, client, monkeypatch):
     text = client.get("/").get_data(as_text=True)
 
     assert "Ocupació del dia 14/12/2026" in text
+
+
+def test_rf_11_ordre_de_validacions_i_tancar_sessio(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        sala_id = get_db().execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A1",)
+        ).fetchone()["id"]
+
+    # Horari invàlid en una data passada -> primer error ha de ser RF-08
+    resposta = client.post(
+        "/reserves",
+        data={
+            "sala_id": str(sala_id),
+            "data": "2026-12-13",
+            "hora_inici": "07:00",
+            "hora_fi": "09:00",
+        },
+        follow_redirects=True,
+    )
+    assert (
+        "Les reserves només es poden fer en hores en punt entre les 08:00 i les 21:00."
+        in resposta.get_data(as_text=True)
+    )
+
+    # Tancar sessió redirigeix a /login i protegeix "/"
+    resposta_logout = client.get("/logout")
+    assert resposta_logout.status_code == 302
+    assert resposta_logout.headers["Location"].endswith("/login")
+    assert client.get("/").status_code == 302
