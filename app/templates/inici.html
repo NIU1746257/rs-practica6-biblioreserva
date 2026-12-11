@@ -35,4 +35,30 @@
     </p>
     <button type="submit">Reservar</button>
   </form>
+
+  <h3>Les meves reserves</h3>
+  {% if reserves %}
+    <table>
+      <thead>
+        <tr>
+          <th>Sala</th>
+          <th>Data</th>
+          <th>Franja</th>
+          <th>Estat</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reserva in reserves %}
+          <tr>
+            <td>{{ reserva.sala_nom }}</td>
+            <td>{{ reserva.data | data_cat }}</td>
+            <td>{{ reserva.hora_inici }} - {{ reserva.hora_fi }}</td>
+            <td>{{ reserva.estat }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Encara no tens cap reserva.</p>
+  {% endif %}
 {% endblock %}

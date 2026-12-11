@@ -80,3 +80,16 @@ def crear_reserva(niu, sala_id, data, hora_inici, hora_fi):
     )
     db.commit()
     return None
+
+
+def llistar_reserves_estudiant(niu):
+    """Retorna les reserves d'un estudiant ordenades per data i hora d'inici."""
+    return get_db().execute(
+        "SELECT r.id, r.sala_id, s.nom AS sala_nom, r.data, "
+        "r.hora_inici, r.hora_fi, r.estat "
+        "FROM reserva r "
+        "JOIN sala s ON s.id = r.sala_id "
+        "WHERE r.niu = ? "
+        "ORDER BY r.data ASC, r.hora_inici ASC",
+        (niu,),
+    ).fetchall()

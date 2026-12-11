@@ -15,6 +15,6 @@ Cada tasca s'implementa amb els seus tests (escenaris GS indicats) i acaba amb `
 - [x] Tasca 1.5: Implementar `app/estudiants.py` i les rutes `/login` i `/logout`, i protegir les pàgines d'estudiant perquè redirigeixin a `/login`. (Requisits RF-04, RF-05, RF-06 · GS-04, GS-05, GS-06)
 - [x] Tasca 1.6: Implementar a `app/reserves.py` les funcions de validació d'horari, data passada i solapament, sense dependre de Flask. (Requisits RF-08, RF-09, RF-10 · GS-08 a GS-13)
 - [x] Tasca 1.7: Implementar `crear_reserva()` i el formulari «Nova reserva» a la pàgina principal (`POST /reserves`), aplicant les validacions en l'ordre de RF-11. (Requisits RF-07, RF-11 · GS-07)
-- [ ] Tasca 1.8: Mostrar «Les meves reserves» a la pàgina principal. (Requisits RF-12 · GS-14)
+- [x] Tasca 1.8: Mostrar «Les meves reserves» a la pàgina principal. (Requisits RF-12 · GS-14)
 - [ ] Tasca 1.9: Mostrar la graella d'ocupació del dia amb selector de data a la pàgina principal. (Requisits RF-13 · GS-15)
 - [ ] Tasca 1.10: Validació final de l'increment: executar tota la suite, comprovar que cada GS-01 a GS-16 té el seu test i provar l'aplicació al navegador. (Requisits RNF-04)
