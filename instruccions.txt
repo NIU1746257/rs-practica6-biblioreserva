@@ -1,0 +1,7 @@
+Com executar BiblioReserva (dins del Dev Container):
+1. pip install --user -r requirements.txt
+2. flask --app app init-db
+3. flask --app app run --host 0.0.0.0 --port 5000
+4. Obrir al navegador: http://localhost:5000
+
+Proves: python3 -m pytest test -q
