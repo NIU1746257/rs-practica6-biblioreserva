@@ -45,6 +45,7 @@
           <th>Data</th>
           <th>Franja</th>
           <th>Estat</th>
+          <th>Acció</th>
         </tr>
       </thead>
       <tbody>
@@ -54,6 +55,13 @@
             <td>{{ reserva.data | data_cat }}</td>
             <td>{{ reserva.hora_inici }} - {{ reserva.hora_fi }}</td>
             <td>{{ reserva.estat }}</td>
+            <td>
+              {% if reserva.estat == 'activa' and reserva.data >= avui %}
+                <form method="post" action="{{ url_for('web.cancellar', reserva_id=reserva.id) }}">
+                  <button type="submit">Cancel·lar</button>
+                </form>
+              {% endif %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>

@@ -13,6 +13,7 @@ from . import rellotge
 from .estudiants import identificar, obtenir_estudiant
 from .reserves import (
     HORES_GRAELLA,
+    cancellar_reserva,
     crear_reserva,
     graella_ocupacio,
     llistar_reserves_estudiant,
@@ -34,6 +35,7 @@ def inici():
         nom=session["nom"],
         sales=llistar_sales(),
         reserves=llistar_reserves_estudiant(session["niu"]),
+        avui=rellotge.avui(),
         data_graella=data_graella,
         hores_graella=HORES_GRAELLA,
         graella=graella_ocupacio(data_graella, session["niu"]),
@@ -61,6 +63,21 @@ def reservar():
 
     if data:
         return redirect(url_for("web.inici", data=data))
+    return redirect(url_for("web.inici"))
+
+
+@bp.route("/reserves/<int:reserva_id>/cancellar", methods=("POST",))
+def cancellar(reserva_id):
+    """Cancel·la una reserva de l'estudiant identificat."""
+    if "niu" not in session:
+        return redirect(url_for("web.login"))
+
+    error = cancellar_reserva(reserva_id, session["niu"])
+    if error:
+        flash(error)
+    else:
+        flash("Reserva cancel·lada correctament.")
+
     return redirect(url_for("web.inici"))
 
 

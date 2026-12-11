@@ -12,6 +12,8 @@ ERROR_LIMIT_RESERVES = (
     "Ja tens 3 reserves actives. Cancel·la'n una per poder reservar."
 )
 ERROR_SOLAPAMENT = "La sala ja està reservada en aquesta franja."
+ERROR_CANCELLAR_PROPIA = "Només pots cancel·lar les teves pròpies reserves."
+ERROR_NO_CANCELLABLE = "Aquesta reserva no es pot cancel·lar."
 
 HORES_VALIDES = {f"{hora:02d}:00" for hora in range(8, 22)}
 HORES_GRAELLA = [f"{hora:02d}:00" for hora in range(8, 21)]
@@ -117,6 +119,31 @@ def crear_reserva(niu, sala_id, data, hora_inici, hora_fi):
         "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi, estat) "
         "VALUES (?, ?, ?, ?, ?, 'activa')",
         (sala_id, niu, data, hora_inici, hora_fi),
+    )
+    db.commit()
+    return None
+
+
+def cancellar_reserva(reserva_id, niu):
+    """Cancel·la una reserva pròpia activa amb data igual o posterior a avui."""
+    db = get_db()
+    reserva = db.execute(
+        "SELECT id, niu, data, estat FROM reserva WHERE id = ?",
+        (reserva_id,),
+    ).fetchone()
+
+    if reserva is None:
+        return ERROR_NO_CANCELLABLE
+
+    if reserva["niu"] != niu:
+        return ERROR_CANCELLAR_PROPIA
+
+    if reserva["estat"] != "activa" or reserva["data"] < rellotge.avui():
+        return ERROR_NO_CANCELLABLE
+
+    db.execute(
+        "UPDATE reserva SET estat = 'cancel·lada' WHERE id = ?",
+        (reserva_id,),
     )
     db.commit()
     return None

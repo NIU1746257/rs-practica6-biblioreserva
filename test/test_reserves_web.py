@@ -290,3 +290,168 @@ def test_gs_21_quarta_reserva_activa(app, client, monkeypatch):
     with app.app_context():
         total = get_db().execute("SELECT COUNT(*) FROM reserva").fetchone()[0]
     assert total == 3
+
+
+def test_gs_17_cancellar_una_reserva_propia(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        db = get_db()
+        sala_a1 = db.execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A1",)
+        ).fetchone()["id"]
+        db.execute(
+            "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (sala_a1, "1234567", "2026-12-15", "10:00", "12:00"),
+        )
+        db.commit()
+        reserva_id = db.execute("SELECT id FROM reserva").fetchone()["id"]
+
+    resposta = client.post(
+        f"/reserves/{reserva_id}/cancellar", follow_redirects=True
+    )
+    text = resposta.get_data(as_text=True)
+
+    assert "Reserva cancel·lada correctament." in text
+    assert "cancel·lada" in text
+
+    with app.app_context():
+        files = graella_ocupacio("2026-12-15", "1234567")
+    per_sala = {
+        fila["sala"]["nom"]: {c["hora"]: c["estat"] for c in fila["celles"]}
+        for fila in files
+    }
+    assert per_sala["Sala A1"]["10:00"] == "Lliure"
+    assert per_sala["Sala A1"]["11:00"] == "Lliure"
+
+
+def test_gs_18_cancellar_la_reserva_d_un_altre_estudiant(app, client, monkeypatch):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        db = get_db()
+        sala_b1 = db.execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala B1",)
+        ).fetchone()["id"]
+        db.execute(
+            "INSERT INTO estudiant (niu, nom) VALUES (?, ?)",
+            ("7654321", "Marc Soler"),
+        )
+        db.execute(
+            "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (sala_b1, "7654321", "2026-12-15", "16:00", "17:00"),
+        )
+        db.commit()
+        reserva_id = db.execute(
+            "SELECT id FROM reserva WHERE niu = ?", ("7654321",)
+        ).fetchone()["id"]
+
+    resposta = client.post(
+        f"/reserves/{reserva_id}/cancellar", follow_redirects=True
+    )
+    text = resposta.get_data(as_text=True)
+
+    assert "Només pots cancel·lar les teves pròpies reserves." in text
+    with app.app_context():
+        estat = get_db().execute(
+            "SELECT estat FROM reserva WHERE id = ?", (reserva_id,)
+        ).fetchone()["estat"]
+    assert estat == "activa"
+
+
+def test_gs_19_cancellar_una_reserva_ja_cancellada_i_passada(
+    app, client, monkeypatch
+):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        db = get_db()
+        sala_a1 = db.execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A1",)
+        ).fetchone()["id"]
+        db.execute(
+            "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi, estat) "
+            "VALUES (?, ?, ?, ?, ?, 'cancel·lada')",
+            (sala_a1, "1234567", "2026-12-15", "10:00", "12:00"),
+        )
+        db.execute(
+            "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi, estat) "
+            "VALUES (?, ?, ?, ?, ?, 'activa')",
+            (sala_a1, "1234567", "2026-12-13", "10:00", "11:00"),
+        )
+        db.commit()
+        id_cancellada = db.execute(
+            "SELECT id FROM reserva WHERE data = '2026-12-15'"
+        ).fetchone()["id"]
+        id_passada = db.execute(
+            "SELECT id FROM reserva WHERE data = '2026-12-13'"
+        ).fetchone()["id"]
+
+    resp_ja_cancellada = client.post(
+        f"/reserves/{id_cancellada}/cancellar", follow_redirects=True
+    )
+    assert "Aquesta reserva no es pot cancel·lar." in resp_ja_cancellada.get_data(
+        as_text=True
+    )
+
+    resp_passada = client.post(
+        f"/reserves/{id_passada}/cancellar", follow_redirects=True
+    )
+    assert "Aquesta reserva no es pot cancel·lar." in resp_passada.get_data(
+        as_text=True
+    )
+
+
+def test_gs_22_reserves_cancellades_no_compten_per_al_limit(
+    app, client, monkeypatch
+):
+    _inicia_bd(app)
+    monkeypatch.setattr(rellotge, "avui", lambda: "2026-12-14")
+    monkeypatch.setattr(rellotge, "ara", lambda: "09:30")
+
+    client.post("/login", data={"nom": "Anna Puig", "niu": "1234567"})
+    with app.app_context():
+        sala_a2 = get_db().execute(
+            "SELECT id FROM sala WHERE nom = ?", ("Sala A2",)
+        ).fetchone()["id"]
+
+    for dia in ("2026-12-15", "2026-12-16", "2026-12-17"):
+        client.post(
+            "/reserves",
+            data={
+                "sala_id": str(sala_a2),
+                "data": dia,
+                "hora_inici": "10:00",
+                "hora_fi": "11:00",
+            },
+        )
+
+    with app.app_context():
+        primera_id = get_db().execute(
+            "SELECT id FROM reserva ORDER BY data ASC LIMIT 1"
+        ).fetchone()["id"]
+
+    client.post(f"/reserves/{primera_id}/cancellar")
+
+    resposta = client.post(
+        "/reserves",
+        data={
+            "sala_id": str(sala_a2),
+            "data": "2026-12-18",
+            "hora_inici": "10:00",
+            "hora_fi": "11:00",
+        },
+        follow_redirects=True,
+    )
+    assert "Reserva creada correctament." in resposta.get_data(as_text=True)
