@@ -10,6 +10,7 @@ from flask import (
 )
 
 from .estudiants import identificar, obtenir_estudiant
+from .reserves import crear_reserva
 from .sales import crear_sala, llistar_sales
 
 bp = Blueprint("web", __name__)
@@ -21,7 +22,28 @@ def inici():
     if "niu" not in session:
         return redirect(url_for("web.login"))
 
-    return render_template("inici.html", nom=session["nom"])
+    return render_template("inici.html", nom=session["nom"], sales=llistar_sales())
+
+
+@bp.route("/reserves", methods=("POST",))
+def reservar():
+    """Crea una reserva per a l'estudiant identificat."""
+    if "niu" not in session:
+        return redirect(url_for("web.login"))
+
+    error = crear_reserva(
+        session["niu"],
+        request.form.get("sala_id"),
+        request.form.get("data"),
+        request.form.get("hora_inici"),
+        request.form.get("hora_fi"),
+    )
+    if error:
+        flash(error)
+    else:
+        flash("Reserva creada correctament.")
+
+    return redirect(url_for("web.inici"))
 
 
 @bp.route("/login", methods=("GET", "POST"))

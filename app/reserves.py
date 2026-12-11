@@ -56,3 +56,27 @@ def validar_solapament(sala_id, data, hora_inici, hora_fi):
         return ERROR_SOLAPAMENT
 
     return None
+
+
+def crear_reserva(niu, sala_id, data, hora_inici, hora_fi):
+    """Crea una reserva activa aplicant les validacions en ordre."""
+    error = validar_horari(hora_inici, hora_fi)
+    if error:
+        return error
+
+    error = validar_data(data, hora_inici)
+    if error:
+        return error
+
+    error = validar_solapament(sala_id, data, hora_inici, hora_fi)
+    if error:
+        return error
+
+    db = get_db()
+    db.execute(
+        "INSERT INTO reserva (sala_id, niu, data, hora_inici, hora_fi, estat) "
+        "VALUES (?, ?, ?, ?, ?, 'activa')",
+        (sala_id, niu, data, hora_inici, hora_fi),
+    )
+    db.commit()
+    return None

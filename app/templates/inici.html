@@ -2,4 +2,37 @@
 
 {% block contingut %}
   <h2>Hola, {{ nom }}</h2>
+
+  <h3>Nova reserva</h3>
+  <form method="post" action="{{ url_for('web.reservar') }}">
+    <p>
+      <label for="sala_id">Sala</label>
+      <select id="sala_id" name="sala_id" required>
+        {% for sala in sales %}
+          <option value="{{ sala.id }}">{{ sala.nom }} ({{ sala.capacitat }})</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p>
+      <label for="data">Data</label>
+      <input id="data" name="data" type="date" required>
+    </p>
+    <p>
+      <label for="hora_inici">Hora d'inici</label>
+      <select id="hora_inici" name="hora_inici" required>
+        {% for hora in range(8, 22) %}
+          <option value="{{ '%02d:00' % hora }}">{{ '%02d:00' % hora }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p>
+      <label for="hora_fi">Hora de fi</label>
+      <select id="hora_fi" name="hora_fi" required>
+        {% for hora in range(8, 22) %}
+          <option value="{{ '%02d:00' % hora }}">{{ '%02d:00' % hora }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <button type="submit">Reservar</button>
+  </form>
 {% endblock %}
