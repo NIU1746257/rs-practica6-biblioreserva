@@ -4,6 +4,7 @@ import os
 from flask import Flask
 
 from . import db
+from .routes import bp as routes_bp
 
 
 def create_app(config=None):
@@ -20,6 +21,7 @@ def create_app(config=None):
     os.makedirs(app.instance_path, exist_ok=True)
 
     db.init_app(app)
+    app.register_blueprint(routes_bp)
 
     @app.route("/")
     def inici():

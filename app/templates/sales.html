@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block contingut %}
+  <h2>Sales</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Capacitat</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sala in sales %}
+        <tr>
+          <td>{{ sala.nom }}</td>
+          <td>{{ sala.capacitat }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Nova sala</h2>
+  <form method="post">
+    <p>
+      <label for="nom">Nom</label>
+      <input id="nom" name="nom" maxlength="50" required>
+    </p>
+    <p>
+      <label for="capacitat">Capacitat</label>
+      <input id="capacitat" name="capacitat" type="number" min="1" max="20" required>
+    </p>
+    <button type="submit">Crear sala</button>
+  </form>
+{% endblock %}
