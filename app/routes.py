@@ -59,9 +59,9 @@ def reservar():
         request.form.get("hora_fi"),
     )
     if error:
-        flash(error)
+        flash(error, "error")
     else:
-        flash("Reserva creada correctament.")
+        flash("Reserva creada correctament.", "exit")
 
     if data:
         return redirect(url_for("web.inici", data=data))
@@ -76,9 +76,9 @@ def cancellar(reserva_id):
 
     error = cancellar_reserva(reserva_id, session["niu"])
     if error:
-        flash(error)
+        flash(error, "error")
     else:
-        flash("Reserva cancel·lada correctament.")
+        flash("Reserva cancel·lada correctament.", "exit")
 
     return redirect(url_for("web.inici"))
 
@@ -91,7 +91,7 @@ def login():
         niu = request.form.get("niu")
         error = identificar(nom, niu)
         if error:
-            flash(error)
+            flash(error, "error")
             return redirect(url_for("web.login"))
 
         estudiant = obtenir_estudiant(niu.strip())
@@ -145,9 +145,9 @@ def llista():
     if request.method == "POST":
         error = crear_sala(request.form.get("nom"), request.form.get("capacitat"))
         if error:
-            flash(error)
+            flash(error, "error")
         else:
-            flash("Sala creada correctament.")
+            flash("Sala creada correctament.", "exit")
         return redirect(url_for("web.llista"))
 
     return render_template("sales.html", sales=llistar_sales())

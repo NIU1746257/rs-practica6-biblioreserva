@@ -54,6 +54,17 @@ header h1 {
   letter-spacing: 0.02em;
 }
 
+.capcalera-identitat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.estudiant {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
 header a {
   color: #ffffff;
   text-decoration: none;
@@ -118,6 +129,10 @@ a:hover {
 .flash {
   list-style: none;
   margin: 0 0 1.25rem;
+  padding: 0;
+}
+
+.flash li {
   padding: 0.85rem 1rem 0.85rem 1.15rem;
   border: 1px solid #b9ded7;
   border-left: 4px solid var(--petroli);
@@ -127,7 +142,21 @@ a:hover {
 }
 
 .flash li + li {
-  margin-top: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.flash .flash-error {
+  border-color: #e6c4c4;
+  border-left-color: #b23b3b;
+  background-color: #fbeaea;
+  color: #8a2020;
+}
+
+.flash .flash-exit {
+  border-color: #b9ded7;
+  border-left-color: var(--petroli);
+  background-color: #e7f4f1;
+  color: #0a4a44;
 }
 
 /* Blocs i targetes de contingut */
@@ -138,6 +167,25 @@ a:hover {
   border-radius: var(--radi);
   background-color: var(--superficie);
   box-shadow: var(--ombra);
+}
+
+/* Pàgina principal en dues columnes */
+.layout-inici {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.layout-inici .bloc {
+  margin-bottom: 0;
+}
+
+@media (min-width: 900px) {
+  .layout-inici {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: start;
+  }
 }
 
 .targetes {
@@ -397,6 +445,43 @@ table button {
   background-color: #e1ecf7;
   color: var(--blau-fosc);
   font-weight: 700;
+}
+
+/* Llegenda de la graella */
+.llegenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.llegenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.llegenda-color {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.llegenda-color.lliure {
+  background-color: #e4f4ef;
+}
+
+.llegenda-color.ocupada {
+  background-color: #fbe9e9;
+}
+
+.llegenda-color.la-meva {
+  background-color: #e1ecf7;
 }
 
 /* Estadístiques */

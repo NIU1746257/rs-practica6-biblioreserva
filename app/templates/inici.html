@@ -3,41 +3,81 @@
 {% block contingut %}
   <h2>Hola, {{ nom }}</h2>
 
-  <section class="bloc">
-    <h3>Nova reserva</h3>
-    <form method="post" action="{{ url_for('web.reservar') }}"
-          class="formulari formulari-graella">
-      <p>
-        <label for="sala_id">Sala</label>
-        <select id="sala_id" name="sala_id" required>
-          {% for sala in sales %}
-            <option value="{{ sala.id }}">{{ sala.nom }} ({{ sala.capacitat }})</option>
-          {% endfor %}
-        </select>
-      </p>
-      <p>
-        <label for="data">Data</label>
-        <input id="data" name="data" type="date" value="{{ data_graella }}" required>
-      </p>
-      <p>
-        <label for="hora_inici">Hora d'inici</label>
-        <select id="hora_inici" name="hora_inici" required>
-          {% for hora in range(8, 22) %}
-            <option value="{{ '%02d:00' % hora }}">{{ '%02d:00' % hora }}</option>
-          {% endfor %}
-        </select>
-      </p>
-      <p>
-        <label for="hora_fi">Hora de fi</label>
-        <select id="hora_fi" name="hora_fi" required>
-          {% for hora in range(8, 22) %}
-            <option value="{{ '%02d:00' % hora }}">{{ '%02d:00' % hora }}</option>
-          {% endfor %}
-        </select>
-      </p>
-      <button type="submit">Reservar</button>
-    </form>
-  </section>
+  <div class="layout-inici">
+    <section class="bloc">
+      <h3>Nova reserva</h3>
+      <form method="post" action="{{ url_for('web.reservar') }}"
+            class="formulari formulari-graella">
+        <p>
+          <label for="sala_id">Sala</label>
+          <select id="sala_id" name="sala_id" required>
+            {% for sala in sales %}
+              <option value="{{ sala.id }}">{{ sala.nom }} ({{ sala.capacitat }})</option>
+            {% endfor %}
+          </select>
+        </p>
+        <p>
+          <label for="data">Data</label>
+          <input id="data" name="data" type="date" value="{{ data_graella }}" required>
+        </p>
+        <p>
+          <label for="hora_inici">Hora d'inici</label>
+          <select id="hora_inici" name="hora_inici" required>
+            {% for hora in range(8, 22) %}
+              <option value="{{ '%02d:00' % hora }}">{{ '%02d:00' % hora }}</option>
+            {% endfor %}
+          </select>
+        </p>
+        <p>
+          <label for="hora_fi">Hora de fi</label>
+          <select id="hora_fi" name="hora_fi" required>
+            {% for hora in range(8, 22) %}
+              <option value="{{ '%02d:00' % hora }}">{{ '%02d:00' % hora }}</option>
+            {% endfor %}
+          </select>
+        </p>
+        <button type="submit">Reservar</button>
+      </form>
+    </section>
+
+    <section class="bloc">
+      <h3>Ocupació del dia {{ data_graella | data_cat }}</h3>
+      <form method="get" action="{{ url_for('web.inici') }}" class="selector-data">
+        <label for="data_graella">Data</label>
+        <input id="data_graella" name="data" type="date" value="{{ data_graella }}" required>
+        <button type="submit">Veure</button>
+      </form>
+
+      <div class="graella-contenidor">
+        <table class="graella">
+          <thead>
+            <tr>
+              <th>Sala</th>
+              {% for hora in hores_graella %}
+                <th>{{ hora }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for fila in graella %}
+              <tr>
+                <th>{{ fila.sala.nom }}</th>
+                {% for cella in fila.celles %}
+                  <td class="cella {{ cella.classe }}">{{ cella.estat }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="llegenda">
+        <li><span class="llegenda-color lliure"></span> Lliure</li>
+        <li><span class="llegenda-color ocupada"></span> Ocupada</li>
+        <li><span class="llegenda-color la-meva"></span> La meva</li>
+      </ul>
+    </section>
+  </div>
 
   <section class="bloc">
     <h3>Les meves reserves</h3>
@@ -79,37 +119,5 @@
     {% else %}
       <p>Encara no tens cap reserva.</p>
     {% endif %}
-  </section>
-
-  <section class="bloc">
-    <h3>Ocupació del dia {{ data_graella | data_cat }}</h3>
-    <form method="get" action="{{ url_for('web.inici') }}" class="selector-data">
-      <label for="data_graella">Data</label>
-      <input id="data_graella" name="data" type="date" value="{{ data_graella }}" required>
-      <button type="submit">Veure</button>
-    </form>
-
-    <div class="graella-contenidor">
-      <table class="graella">
-        <thead>
-          <tr>
-            <th>Sala</th>
-            {% for hora in hores_graella %}
-              <th>{{ hora }}</th>
-            {% endfor %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for fila in graella %}
-            <tr>
-              <th>{{ fila.sala.nom }}</th>
-              {% for cella in fila.celles %}
-                <td class="cella {{ cella.classe }}">{{ cella.estat }}</td>
-              {% endfor %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
   </section>
 {% endblock %}
